@@ -1,0 +1,8 @@
+{% set image = resize_image(path=path, width=width, op=op,format="jpg") %}
+{% set class = class | default(value = '')%}
+{% set fb_ename = fb_ename | default(value = '')%}
+{% if page.extra.main_img_alt %}
+    <img loading="lazy" src="{{ image.url }}" alt="{{ page.extra.main_img_alt }}" class="{{ class }}" data-event-name="{{ fb_ename }}"/>
+{% else %}
+    <img loading="lazy" src="{{ image.url }}" class="{{ class }}" data-event-name="{{ fb_ename }}"/>
+{% endif %}

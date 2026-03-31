@@ -1,0 +1,116 @@
+{% extends "index.html" %}
+
+{% block js %}
+<script async="async"
+src="https://www.google.com/adsense/search/ads.js"></script>
+<!-- other head elements from your page -->
+<script type="text/javascript" charset="utf-8">
+(function(g,o){g[o]=g[o]||function(){(g[o]['q']=g[o]['q']||[]).push(
+arguments)},g[o]['t']=1*new Date})(window,'_googCsa');
+</script>
+{% endblock js %}
+
+{% block css %}
+    <link rel="stylesheet" href="{{ get_url(path="site.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="page1.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="css/font-awesome.min.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="entries-product.css", trailing_slash=false) }}">
+{% endblock css %}
+
+{% block content %}
+
+<div class="article essay">
+    {{ page.content | safe }}
+</div>
+
+<div class="entries-wrapper">
+    <div class="entries-result-wrapper">
+        <div class="entries-content">
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="{{ get_url(path="js/clamp.js", trailing_slash=false) }}"></script>
+<script type="text/javascript" charset="utf-8">
+    function getQueryString(name) {
+        var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
+        var r = window.location.search.substr(1).match(reg);
+
+        if (r != null) {
+            var result = r[2];
+            result = result.replace(/\+/g, ' ');
+            return decodeURIComponent(result);
+        }
+        return null;
+    }
+
+    function getSearchKeywordResult(search_keyword, page = 1, limit = 40) {
+        fetch('https://cnt-search.surmob.com/api/items/search/pagination?keyword=' + search_keyword + '&page=' + page + '&limit=' + limit, {
+            method: 'GET',
+        })
+            .then(function (data) { return data.json() })
+            .then(function (data) {
+                if (data.result === 200) {
+                    let slice_arr = data.info.rows.slice(0, 20);
+                    renderSearchResultContent(slice_arr);
+                }
+            })
+    }
+
+    function getSearchKeyResult(search_key) {
+        fetch('https://cnt-search.surmob.com/api/items/search/key/all?search_key=' + search_key, {
+            method: 'GET',
+        })
+            .then(function (data) { return data.json() })
+            .then(function (data) {
+                if (data.result === 200) {
+                    renderSearchResultContent(data.info.rows);
+                }
+            })
+    }
+
+    function renderSearchResultContent(search_results) {
+        var search_items_html = '';
+        for (var i = 0; i < search_results.length; i++) {
+            var search_item = search_results[i]._source || {};
+
+            var search_item_html_arr = [
+                '<div class="entries-item" onclick=window.open("' + search_item.item_url + '")>',
+                    '<div class="entries-item-img-wrapper">',
+                        '<img src="' + search_item.page_url + '" />',
+                    '</div>',
+                    '<div class="price-info">',
+                        '<h3 class="title">' + search_item.title + '</h3>',
+                        '<div class="price-content">',
+                            '<div class="price">' + search_item.price + '</div>',
+                            '<div class="checkout">Check It Out</div>',
+                        '</div>',
+                    '</div>',
+                '</div>'
+            ];
+            search_items_html += search_item_html_arr.join('');
+        }
+
+        document.querySelector('.entries-content').innerHTML = search_items_html;
+
+        var contents = document.querySelectorAll('.price-info .title');
+        contents.forEach(function (content) {
+            $clamp(content, { clamp: 2 });
+        })
+
+        document.querySelector(".entries-wrapper").scrollIntoView({
+            behavior: "smooth"
+        })
+    }
+
+    !function () {
+        var search_key = getQueryString('search_key');
+        var search_keyword = getQueryString('search_keyword');
+        if (search_key) {
+            getSearchKeyResult(search_key);
+        } else {
+            getSearchKeywordResult(search_keyword);
+        }
+    }(); 
+</script>
+{% endblock content %}

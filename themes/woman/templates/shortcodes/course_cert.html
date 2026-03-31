@@ -1,0 +1,130 @@
+{% set img = img | default(value = "") %}
+{% set title = title | default(value = "Courses focused on building strong foundational skills for career growth") %}
+{% set sub_title_1 = sub_title_1 | default(value = "Learn from Industry Experts") %}
+{% set sub_title_2 = sub_title_2 | default(value = "Free Resources") %}
+{% set sub_title_3 = sub_title_3 | default(value = "Skill-based Learning") %}
+{% set sub_title_4 = sub_title_4 | default(value = "Learn Anytime, Anywhere") %}
+<!-- {% set content_1 = content_1 | default(value = "Comprehensive self-paced courses created with top practitioners") %}
+{% set content_2 = content_2 | default(value = "Free guides on career paths, salaries, interview tips, and more") %}
+{% set content_3 = content_3 | default(value = "600+ job-ready skills on offer in today's most in-demand domains") %}
+{% set content_4 = content_4 | default(value = "Learn while working or studying from any place, across any device") %} -->
+
+{% if img %}
+{% set image = resize_image(path=img, width=728, op="fit_width", format="jpg") %}
+{% set img = image.url %}
+{% else %}
+{% set img = get_url(path="Images/course-cert.jpg", trailing_slash=false) %}
+{% endif %}
+
+
+<div class="course-cert-wrapper">
+    <div class="course-cert-img">
+        <img loading="lazy" src="{{ img }}"/>
+        <div class="img-desc">
+            <i class="fa fa-check-circle" style="color: #1179EF;font-size: 16px;margin-right: 3px;" aria-hidden="true"></i>
+            Completion certificate awarded on every course completion
+        </div>
+    </div>
+    <div class="course-cert-desc">
+        <div class="course-cert-desc-title">{{ title }}</div>
+        <div class="course-cert-desc-content">
+            <div class="course-cert-desc-content-item">
+                <i class="fa fa-check-circle-o" style="color: #1179EF;font-size: 16px;margin-right: 3px;" aria-hidden="true"></i>
+                <div class="course-cert-desc-content-item-content">
+                    <div class="course-cert-desc-sub-title">{{sub_title_1}}</div>
+                    <!-- <div class="course-cert-desc-content">{{content_1}}</div> -->
+                </div>
+            </div>
+            <div class="course-cert-desc-content-item">
+                <i class="fa fa-check-circle-o" style="color: #1179EF;font-size: 16px;margin-right: 3px;" aria-hidden="true"></i>
+                <div class="course-cert-desc-content-item-content">
+                    <div class="course-cert-desc-sub-title">{{sub_title_2}}</div>
+                    <!-- <div class="course-cert-desc-content">{{content_2}}</div> -->
+                </div>
+            </div>
+            <div class="course-cert-desc-content-item">
+                <i class="fa fa-check-circle-o" style="color: #1179EF;font-size: 16px;margin-right: 3px;" aria-hidden="true"></i>
+                <div class="course-cert-desc-content-item-content">
+                    <div class="course-cert-desc-sub-title">{{sub_title_3}}</div>
+                    <!-- <div class="course-cert-desc-content">{{content_3}}</div> -->
+                </div>
+            </div>
+            <div class="course-cert-desc-content-item">
+                <i class="fa fa-check-circle-o" style="color: #1179EF;font-size: 16px;margin-right: 3px;" aria-hidden="true"></i>
+                <div class="course-cert-desc-content-item-content">
+                    <div class="course-cert-desc-sub-title">{{sub_title_4}}</div>
+                    <!-- <div class="course-cert-desc-content">{{content_4}}</div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .course-cert-wrapper {
+        background-color: #edf4fb;
+        padding: 16px 5px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+    .course-cert-img {
+        width: 47%;
+        text-align: center;
+    }
+    .course-cert-img img {
+        width: 84%;
+        margin: 0 auto 17px;
+    }
+    .course-cert-img .img-desc {
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .course-cert-desc {
+        width: 50%;
+    }
+    .course-cert-desc-title {
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+    .course-cert-desc-content {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .course-cert-desc-content-item {
+        width: 50%;
+        display: flex;
+        align-items: baseline;
+        margin-top: 20px;
+    }
+    .course-cert-desc-content-item-content {
+        width: 100%;
+        margin-left: 5px;
+    }
+    .course-cert-desc-sub-title {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    .course-cert-desc-content {
+        font-size: 16px;
+    }
+    @media screen and (max-width: 768px) {
+        .course-cert-wrapper {
+            display: block;
+        }
+        .course-cert-img {
+            width: 100%;
+        }
+        .course-cert-desc {
+            width: 90%;
+            margin-top: 20px;
+        }
+        .course-cert-desc-content-item {
+            width: 100%;
+        }
+    }
+
+</style>

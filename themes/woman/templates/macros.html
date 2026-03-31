@@ -1,0 +1,156 @@
+{% macro ads(ads_id,ads_unit_config) %}
+    {% if config.extra.google_adsense and ads_unit_config[ads_id] %}
+    <div class="ads" id="{{ads_id}}">
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="{{ads_unit_config.adsense_id}}"
+             data-ad-slot="{{ads_unit_config[ads_id]}}"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+        <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            /*
+            if (document.readyState === "complete" ||
+                (document.readyState !== "loading" && !document.documentElement.doScroll)
+            ) {
+            } else {
+                document.addEventListener('DOMContentLoaded',function(){
+                    (adsbygoogle = window.adsbygoogle || []).push({});
+                });
+            }
+           */
+        </script>
+    </div>
+    {% endif %}
+{% endmacro ads %}
+
+{% macro title(page) %}
+    <div class="post__header slideshow">
+        <h1 class="post__title">
+            <a href="{{ page.permalink }}">{{ page.title }}</a>
+        </h1>
+        <div class="post__meta">
+            <span class="post__time">{{ page.date | date(format="%F") }}</span>
+            {% if page.category %}
+                <div class="post__category">
+                    <a href="{{ get_taxonomy_url(kind="category", name=page.category) }}">{{ page.category }}</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro title %}
+
+{% macro page1_page_box(page, root_section, lang_key, ads_unit_name) %}
+    {% if page.extra.next %}
+        {% if page.lang == "en" %}
+            {% set section = get_section(path = page.relative_path | replace(from="index.md",to="/_index.md")) -%}
+        {% else %}
+            {% set section = get_section(path = page.relative_path | replace(from="index"~"."~page.lang~".md",to="/_index"~"."~page.lang~".md")) -%}
+        {% endif %}
+        {% if section and section.pages %}
+            {% set first_page = section.pages | last %}
+            <a href="{{ first_page.permalink }}" class="next_link"><span class="next_p">Start Quiz</span></a>
+        {% endif %}
+
+    {% else %}
+        {% if page.later and page.later.relative_path | replace(from=page.later.slug~lang_key~".md",to="") == page.relative_path | replace(from=page.slug~lang_key~".md",to="") %}
+            <a href="{{ page.later.permalink }}" class="next_link"><span class="next_p">Next</span></a>
+        {% else %}
+            {% if config.extra.page_next_config[ads_unit_name] %}
+            <a href="{{ config.extra.page_next_config[ads_unit_name] }}"><span>Next Post</span></a>
+            {% else %}
+
+                <!--根目录下自动查找下一篇文章-->
+                {% set_global post_i = 0 %}
+                {% for item in root_section.pages %}
+                {% if item.title == page.title %}
+                    {% set next_i = post_i + 1 %}
+                    {% if root_section.pages[next_i] %}
+                        {% set next_item = root_section.pages[next_i] %}
+                        <a href="{{next_item.permalink}}"><span>Next Post</span></a>
+                    {% endif %}                            
+                    {% break %}
+                {% endif %}
+                {% set_global post_i = post_i + 1 %}
+                {% endfor %}
+                
+            {% endif %}
+        {% endif %}
+    {% endif %}
+{% endmacro page1_page_box %}
+
+{% macro page1_progress(progress) %}
+<div class="progress">
+    <a class="bar" style="width: {{ progress }}%;"></a>
+    <span class="percent">{{ progress }}%</span>
+</div>
+{% endmacro page1_progress%}
+
+{% macro pubguru_ads(pg_ad,show_device) %}
+    <div class="{{show_device}}-show pubguru-ads-block">
+        <pubguru data-pg-ad="{{pg_ad}}" ></pubguru>
+    </div>
+{% endmacro pubguru_ads %}
+
+{% macro pubguru_ads_footer() %}
+    <div class="pubguru-ads-footer">
+        <div class="pubguru-ads-footer-toggle" onclick="togglepubguruAdsFooterShow()">
+                <svg style="margin: 0px !important; position: absolute !important; bottom: 0px !important; left: 0% !important; display: block !important; width: 80px !important; height: 30px !important; transform: none !important; pointer-events: initial !important;"><defs><filter id="dropShadowTop" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="TransferredAlpha"><feFuncR type="discrete" tableValues="0.5"></feFuncR><feFuncG type="discrete" tableValues="0.5"></feFuncG><feFuncB type="discrete" tableValues="0.5"></feFuncB></feComponentTransfer><feGaussianBlur in="TransferredAlpha" stdDeviation="2"></feGaussianBlur><feOffset dx="0" dy="0" result="offsetblur"></feOffset><feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs><path d="M0,26 L0,6 A6,6 0 0,1 6,1 L50,1 A6,6 0 0,1 56,6 L56,20 A6,6 0 0,0 62,26 Z" stroke="#FAFAFA" stroke-width="1" fill="#FAFAFA" style="filter: url(&quot;#dropShadowTop&quot;);"></path><rect x="0" y="25" width="80" height="5" style="fill: rgb(250, 250, 250);"></rect><g class="down" stroke="#616161" stroke-width="2px" stroke-linecap="square"><line x1="22" y1="12" x2="28" y2="18"></line><line x1="28" y1="18" x2="34" y2="12"></line></g></svg>
+        </div>
+        <div class="pubguru-ads-footer-content">
+            <div class="pc-show">
+                <pubguru data-pg-ad="nbn_desk_anchor" ></pubguru>
+            </div>
+            <div class="mb-show">
+                <pubguru data-pg-ad="nbn_mob_anchor" ></pubguru>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    .pubguru-ads-footer {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        left: 0;
+        z-index: 9;
+        max-width: 1068px;
+    }
+    .pubguru-ads-footer-toggle {
+        position: relative;
+        height: 5px;
+        background-color: rgb(250,250,250);
+        box-shadow: rgb(0 0 0 / 20%) 0px -1px 5px -1px, rgb(0 0 0 / 10%) 0px 1px 2px -1px !important;
+        z-index: 1 !important;
+        cursor: pointer;
+    }
+    .pubguru-ads-footer-content {
+        text-align: center;
+        background-color: rgb(250,250,250);
+        transition: max-height 1s ease-out;
+    }
+    </style>
+
+    <script>
+        function pubguruAdsFooterInit() {
+            return {
+                content_height: '',
+            }
+        }
+
+        var pubguru_ads_footer_init = pubguruAdsFooterInit();
+        function togglepubguruAdsFooterShow () {
+            if(!pubguru_ads_footer_init.content_height) {
+                pubguru_ads_footer_init.content_height = document.querySelector('.pubguru-ads-footer-content').offsetHeight;
+                document.querySelector('.pubguru-ads-footer-content').style.maxHeight = pubguru_ads_footer_init.content_height + 'px';
+            }
+            var max_height = pubguru_ads_footer_init.content_height; 
+            var current_height = document.querySelector('.pubguru-ads-footer-content').offsetHeight;
+            if (max_height != current_height) {
+                document.querySelector('.pubguru-ads-footer-content').style.maxHeight = max_height + 'px';
+            } else {
+                document.querySelector('.pubguru-ads-footer-content').style.maxHeight = 0;
+            }
+        }
+    </script>
+{% endmacro pubguru_ads_footer %}

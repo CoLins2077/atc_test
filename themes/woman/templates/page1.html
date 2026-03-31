@@ -1,0 +1,342 @@
+{% extends "index.html" %}
+
+<!-- 
+    Author: harvey
+    Date: 2023-04-12 19:21
+-->
+
+{% block title %}{{page.title}}{% endblock title %}
+{% block description %}{{page.title}}{% endblock description %}
+
+{% block keywords %}
+{% if page.extra and page.extra.keywords %}
+{{page.extra.keywords}}
+{% endif %}
+{% endblock keywords %}
+
+{% block css %}
+    <link rel="stylesheet" href="{{ get_url(path="site.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="page1.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="css/font-awesome.min.css", trailing_slash=false) }}">
+{% endblock css %}
+
+{% block extra_head %}
+{% set_global path_arr = page.relative_path | split(pat="/") %}
+{% set_global ads_unit_name = path_arr | nth(n = path_arr | length - 2 )%}
+
+{% set_global current_page = path_arr | nth(n = path_arr | length - 1 )%}
+{% set_global self_ads_unit_name = ads_unit_name~"_"~current_page | trim_end_matches(pat=".md") %}
+
+{% set canonical_link = config.extra.canonical_config[ads_unit_name] | default(value = page.relative_path | split(pat="/") | slice(end=-1) | join(sep="/") | replace(from="_",to="-"))%}
+<link rel="canonical" href="/{{canonical_link}}" />
+{% endblock extra_head %}
+
+{% block mediagojs %}
+<!-- mediago Pixel Code -->
+<script type='text/javascript'>
+    window._megoaa = window._megoaa || [];
+    window._megoaa.push({ type: 'event', name: 'pageview'});
+    window._megoaa.push({ type: 'nextjump', link: ["FULLDOMAIN"]});
+    !function (t, f, a, x) {
+        if (!document.getElementById(x)) {
+            t.async = 1;t.src = a;t.id=x;f.parentNode.insertBefore(t, f);
+        }
+    }(document.createElement('script'),
+    document.getElementsByTagName('script')[0], '//cdn.mediago.io/js/pixel.js', 'pixel_megoaa_script');
+</script>
+<noscript>
+    <img src='//trace.mediago.io/api/bidder/track/pixel/pageview?tn=f9f2b1ef23fe2759c2cad0953029a94b' width='0' height='0' style='display:none' />
+</noscript>
+<!-- End of mediago Pixel Code -->
+{% endblock mediagojs %}
+
+{% block fbpixeljs %}
+<script>
+    var FbPixelId = getQueryString('fbPixelId');
+    var hasSession = sessionStorage.getItem(FbPixelId);
+    loadFacebookPixel();
+    if (FbPixelId) {
+        fbq('init', FbPixelId);
+        if(!hasSession){
+            sessionStorage.setItem(FbPixelId, 'true');
+            fbq('track', 'PageView');
+        }
+    }
+</script>
+{% endblock fbpixeljs %}
+
+{% block TikTokjs %}
+<script>
+    const ttPixelId = getQueryString('ttPixelId');
+    if (ttPixelId) {
+        loadTikTokPixel(ttPixelId);
+    }
+</script>
+{% endblock TikTokjs %}
+
+{% block content %}
+{% set ads_page_one_unit_name = self_ads_unit_name %}
+{% set ads_unit_config = config.extra.google_adsense_page_one_unit[ads_page_one_unit_name] | default(value=config.extra.google_adsense_page_unit[ads_unit_name] | default(value = config.extra.google_adsense_unit)) %}
+
+{% if page.lang == "en" %}
+{% set lang_key = "" %}
+{% else %}
+{% set lang_key = "."~page.lang %}
+{% endif %}
+{% set root_section_path = "_index"~lang_key~".md" %}
+{% set root_section = get_section(path = root_section_path) -%}
+
+<div class="mainbox mainbox-list cl">
+    <div class="left article-content">
+        <article class="post slide-box">
+            <h1>
+            {{ page.title }}
+            </h1>
+            
+            <div id="ezoic-pub-ad-placeholder-107">
+                {{ macros::ads(ads_id = "post_a", ads_unit_config = ads_unit_config) }}
+            </div>
+
+            {% if page.extra %}
+
+                {% if page.extra.sub_title%}
+                    <h2 class="pc-display">
+                        {% if page.extra.is_open_html_safe%}
+                            {{ page.extra.sub_title | safe }}
+                        {% else %}
+                            {{ page.extra.sub_title }}
+                        {% endif %}
+                    </h2>
+                {% endif %}
+
+                {% if page.extra.progress %}
+                    {{ macros::page1_progress(progress = page.extra.progress) }}
+                {% endif %}
+
+                {% if page.extra.main_img %}
+                    {% set main_img = resize_image(path=page.extra.main_img, width=728, op="fit_width") %}
+                    {% if page.extra.next %}
+                    {% set main_img_extra_class = "active" %}
+                    {% else %}
+                    {% set main_img_extra_class = "" %}
+                    {% endif %}
+                    <div class="main-img {{main_img_extra_class}}">
+                        {% if page.extra.main_img_alt %}
+                            <img loading="lazy" src="{{ main_img.url }}" alt="{{ page.extra.main_img_alt }}"/>
+                        {% else %}
+                            <img loading="lazy" src="{{ main_img.url }}" />
+                        {% endif %}
+                        <div style="position: relative;">
+                            {{ macros::page1_page_box(page = page, root_section = root_section, lang_key = lang_key, ads_unit_name = ads_unit_name) }}
+                        </div>
+                        {% if page.extra.answer %}
+                            <div class="answer">
+                                {% if page.extra.all_correct_answer  %}
+                                {% else %}
+                                <span class="title">
+                                    <span class="correct">
+                                        <i class="fa fa-check"></i> Correct
+                                    </span>
+                                    <span class="incorrect">
+                                        <i class="fa fa-close"></i> Incorrect
+                                    </span>
+                                </span>
+                                {% endif %}
+                                <span class="content">
+                                    {% if page.extra.is_open_html_safe%}
+                                        {{ page.extra.answer | safe }}
+                                    {% else %}
+                                        {{ page.extra.answer }}
+                                    {% endif %}
+                                </span>
+                            </div>
+                        {% endif %}
+                        {% if page.extra.sub_title%}
+                            <h2 class="mb-display mt20">
+                                {% if page.extra.is_open_html_safe%}
+                                    {{ page.extra.sub_title | safe }}
+                                {% else %}
+                                    {{ page.extra.sub_title }}
+                                {% endif %}
+                            </h2>
+                        {% endif %}
+                        {% if page.extra.quiz_result_score or page.extra.quiz_result_title or page.extra.quiz_result_content %}
+                            <div class="result">
+                                <a href="{{ page.permalink | split(pat="/") | slice(end=-2) | join(sep="/") | replace(from="_",to="-") }}"><i class="fa fa-refresh"></i> Retry</a>
+                                {% if page.extra.quiz_result_score %}
+                                    <span class="quiz_result_score">{{ page.extra.quiz_result_score }}</span>
+                                {% endif %}
+                                {% if page.extra.quiz_result_title %}
+                                    <span class="quiz_result_title">{{ page.extra.quiz_result_title }}</span>
+                                {% endif %}
+                                {% if page.extra.quiz_result_content %}
+                                    <span class="quiz_result_content">{{ page.extra.quiz_result_content }}</span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                {% endif %}
+
+                {% if page.extra.question_options %}
+                    <ul class="question-options">
+                        {% for question_option in page.extra.question_options %}
+                            <li class="question-option">
+                                <span>
+                                    {% if page.extra.is_open_html_safe%}
+                                        {{ question_option | safe }}
+                                    {% else %}
+                                        {{ question_option }}
+                                    {% endif %}
+                                </span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if page.extra.progress %}
+                    {{ macros::page1_progress(progress = page.extra.progress) }}
+                {% endif %}
+            {% endif %}
+
+            <div class="article essay">
+                {{ page.content | safe }}
+            </div>
+
+            {% block page_before_footer %}
+            {% endblock page_before_footer %}
+
+            <div class="post-footer">
+                {% block page_footer %}
+
+                <div id="ezoic-pub-ad-placeholder-104">
+                    {{ macros::ads(ads_id = "post_c_1",ads_unit_config = ads_unit_config) }}
+                </div>
+
+                <div class="page-box selected">
+                {{ macros::page1_page_box(page = page, root_section = root_section, lang_key = lang_key, ads_unit_name = ads_unit_name) }}
+                </div>
+
+                <div class="page-box not-selected">
+                    <span class="to-top" onclick="toTOP()">Back To Top</span>
+                </div>
+                
+                <div id="ezoic-pub-ad-placeholder-105"></div>
+
+                {% endblock page_footer %}
+            </div>
+
+            {% if page.extra and page.extra.footer_text %}
+            <p class="footer-text">{{ page.extra.footer_text | safe  }}</p>
+            {% endif %}
+
+            {% block page_after_footer %}
+            {% endblock page_after_footer %}
+        </article>
+        <div id="article_bottom_div" style="height:1px;width:100%;display:block;"></div>
+    </div>
+    <aside class="right tmp-list">
+        <div id="ezoic-pub-ad-placeholder-108">
+            {{ macros::ads(ads_id = "post_b_1",ads_unit_config = ads_unit_config) }}
+        </div>
+        {% if self_ads_unit_config.featured_image and self_ads_unit_config.featured_link %}
+
+            {% set image = resize_image(path=self_ads_unit_config.featured_image, width=300, op="fit_width",format="jpg") %}
+
+            <div class="ads-fetured">
+                <a href="{{ self_ads_unit_config.featured_link }}" class="ads-fetured-link">
+                    <img loading="lazy" src="{{ image.url }}" />
+                </a>
+            </div>
+            
+            <style>
+                .ads-fetured {
+                    text-align: center;
+                }
+                .ads-fetured-link img{
+                    max-width: 100%;
+                    width: auto;
+                }
+                @media screen and (max-width: 768px) {
+                    .ads-fetured-link img{
+                        width: 100%;
+                    }
+                }
+            </style>
+
+        {% endif %}
+        
+         <div id="ezoic-pub-ad-placeholder-109">
+            {{ macros::ads(ads_id = "post_b_2",ads_unit_config = ads_unit_config) }}
+        </div>
+        
+    </aside>
+    <div id="ezoic-pub-ad-placeholder-106">
+        {{ macros::ads(ads_id = "post_c_2",ads_unit_config = ads_unit_config) }}
+    </div>
+</div>
+{% if page.extra and page.extra.question_options %}
+<script>
+    var is_selected = false;
+    var question_options = document.querySelectorAll('.question-option');
+    question_options.forEach((question_option, index) => {
+        question_option.index = index;
+        question_option.onclick = function(event){
+            if(!is_selected) {
+                {% if page.extra and page.extra.correct_answer  %}
+                    {% set correct_answer = page.extra.correct_answer - 1 %}
+                {% else %}
+                    {% set correct_answer = -1 %}
+                {% endif %}
+                {% if page.extra and page.extra.all_correct_answer  %}
+                    var add_class = 'correct';
+                {% else %}
+                    var correct_answer = {{ correct_answer }};
+                    var add_class = 'incorrect';
+                    console.log(this.index);
+                    if (correct_answer == this.index) {
+                        add_class = 'correct';
+                    } else {
+                        question_options[correct_answer].classList.add('correct');
+                    }
+                {% endif %}
+
+                if(document.querySelector('.main-img')) {
+                    document.querySelector('.main-img').classList.add(add_class);
+                    document.querySelector('.main-img').classList.add('active');
+                }
+                event.currentTarget.classList.add(add_class);
+                document.querySelector('.page-box.not-selected').style.display = 'none';
+                document.querySelector('.page-box.selected').style.display = 'flex';
+                is_selected = true;
+            }
+        }
+    });
+    function toTOP() {
+        window.scrollTo({top:0})
+    }
+</script>
+{% else %}
+<script>
+    if(document.querySelector('.main-img')) {
+        document.querySelector('.main-img').classList.add('active');
+    }
+    document.querySelector('.page-box.not-selected').style.display = 'none';
+    document.querySelector('.page-box.selected').style.display = 'flex';
+
+</script>
+{% endif %}
+{% endblock content %}
+
+{% block afterhtml %}
+{% if config.extra.page_scroll_config.default or config.extra.page_scroll_config[ads_unit_name] %}
+<script type="text/javascript">
+    pageObserverEventInit();
+</script>
+<style>
+    .page-box{
+        display: none;
+    }
+</style>
+{% endif %}
+{% endblock afterhtml %}

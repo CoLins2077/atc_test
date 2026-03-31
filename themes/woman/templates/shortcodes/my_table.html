@@ -1,0 +1,139 @@
+{% set table_first_column_arr = table_first_column_arr | default(value=[]) %}
+{% set table_second_column_arr = table_second_column_arr | default(value=[]) %}
+{% set table_third_column_arr = table_third_column_arr | default(value=[]) %}
+{% set table_title = table_title | default(value='') %}
+{% set table_header = table_header | default(value=[]) %}
+
+
+<div class="tableBox">
+    {% if table_title %}
+    <div class="box_header">{{table_title}}</div>
+    {% else %}
+    <div class="box_header header"></div>
+    {% endif %}
+    <table cellspacing="0">
+        <thead>
+        <tr>
+            {% for name in table_header %}
+            <th scope="col">
+                <strong>{{name}}</strong>
+            </th>
+            {% endfor %}
+        </tr>
+        </thead>
+        <tbody>
+        {% for item in table_first_column_arr %}
+        {% if table_third_column_arr %}
+        <tr>
+            <td class="w30">
+                {{item}}
+            </td>
+            <td class="w30">
+                <strong>{{table_second_column_arr[loop.index0]}}</strong>
+            </td>
+            <td class="w30">
+                <strong>{{table_third_column_arr[loop.index0]}}</strong>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td class="w50">
+                {{item}}
+            </td>
+            <td class="w50">
+                <strong>{{table_second_column_arr[loop.index0]}}</strong>
+            </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<style lang="scss">
+    .tableBox{
+        width: 100%;
+        .box_header{
+            text-align: center;
+            box-sizing:border-box;
+            font-size:18px;
+            font-weight:700;
+            height:27px;
+            line-height:27px;
+            margin-bottom: 10px;
+            margin-top: 10px;
+            text-size-adjust:100%;
+            color:#444;
+            font-family:Rubik,sans-serif;
+        }
+        .header{
+            height: 10px;
+            width: 100%;
+        }
+        table{
+            width: 90%;
+            margin: 0 auto 40px;
+            font-weight: 400;
+            font-size: 18px;
+            line-height: 150%;
+            border-collapse: collapse;
+            color: #444;
+            border: none;
+            table-layout: fixed;
+            overflow-x: auto;
+            thead {
+                display: table-header-group;
+                vertical-align: middle;
+                border-color: inherit;
+            }
+            tbody {
+                display: table-row-group;
+                vertical-align: middle;
+                border-color: inherit;
+            }
+            tr {
+                /*border-radius:10px;*/
+                display: table-row;
+                th{
+                    width: auto;
+                    padding: 15px;
+                    line-height: 130%;
+                    text-align: left;
+                    background-color: #b93221;
+                    box-sizing:border-box;
+                    font-size:18px;
+                    font-weight:500;
+                    text-size-adjust:100%;
+                    vertical-align:middle;
+                    border-collapse:collapse;
+                    color:#fff;
+                    font-family:Rubik,sans-serif
+                }
+                th:first-child{
+                    /*border-radius:10px 0 0 10px;*/
+                }
+                th:last-child{
+                    /*border-radius:0 10px 10px 0;*/
+                }
+                .w50{
+                    width: 50%;
+                }
+                .w30{
+                    width: 30%;
+                }
+                td{
+                    padding: 15px;
+                }
+                td:first-child{
+                    /*border-radius:10px 0 0 10px;*/
+                    font-weight: bold;
+                }
+                td:last-child{
+                    /*border-radius:0 10px 10px 0;*/
+                }
+            }
+            tr:nth-of-type(2n){
+                background-color: #fff7f7
+            }
+        }
+    }
+</style>

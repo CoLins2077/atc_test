@@ -1,0 +1,32 @@
+{% set content = content | default(value='') %}
+{% set color = color | default(value='#2EA4A8') %}
+
+
+<div class="h2_2_box">
+    <h2><strong>{{content}}</strong></h2>
+</div>
+
+
+<style lang="scss">
+    .h2_2_box{
+        h2{
+            padding: 5px 0px 5px 30px;
+            border-width: 0px 0px 0px 30px;
+            border-style: solid;
+            border-radius: 0px;
+            border-color: {{color}};
+        }
+    }
+
+    @media (max-width: 767px) {
+        .h2_2_box{
+            h2{
+                padding: 5px 0px 5px 10px;
+                border-width: 0px 0px 0px 15px;
+                border-style: solid;
+                border-radius: 0px;
+                border-color: {{color}};
+            }
+        }
+    }
+</style>

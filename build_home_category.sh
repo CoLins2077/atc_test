@@ -1,0 +1,3 @@
+#!/bin/bash
+
+cd /data/wwwroot/DOMAIN && mkdir -p public_temp_1 && docker run -u "$(id -u):$(id -g)" --name zola1  --rm -v /data/wwwroot/DOMAIN:/app --workdir /app balthek/zola:0.14.0 build --output-dir ./public_temp_1 && cp /data/wwwroot/DOMAIN/public_temp_1/index.html /data/wwwroot/DOMAIN/public/index.html && cp /data/wwwroot/DOMAIN/public_temp_1/sitemap*.xml /data/wwwroot/DOMAIN/public/ && cp -r /data/wwwroot/DOMAIN/public_temp_1/categories /data/wwwroot/DOMAIN/public/ && rm -rf public_temp_1

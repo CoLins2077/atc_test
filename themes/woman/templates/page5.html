@@ -1,0 +1,364 @@
+{% extends "index.html" %}
+
+
+{% block title %}{{page.title}}{% endblock title %}
+{% block description %}{{page.title}}{% endblock description %}
+
+{% block keywords %}
+{% if page.extra and page.extra.keywords %}
+{{page.extra.keywords}}
+{% endif %}
+{% endblock keywords %}
+
+{% block extra_head %}
+{% set path_arr = page.relative_path | split(pat="/") %}
+{% set ads_unit_name = path_arr | nth(n = path_arr | length - 2 )%}
+
+{% set test_link = config.extra.test_config[ads_unit_name] | default(value = page.relative_path | split(pat="/"))%}
+{% if test_link[1] == 'uk' or test_link[0] == 'post' or test_link[0] == 'articles' %}
+<meta name="googlebot" content="noindex">
+{% endif %}
+{% endblock extra_head %}
+
+{% block mediagojs %}
+<!-- mediago Pixel Code -->
+<script type='text/javascript'>
+    window._megoaa = window._megoaa || [];
+    window._megoaa.push({ type: 'event', name: 'pageview'});
+    window._megoaa.push({ type: 'nextjump', link: ["FULLDOMAIN"]});
+    !function (t, f, a, x) {
+        if (!document.getElementById(x)) {
+            t.async = 1;t.src = a;t.id=x;f.parentNode.insertBefore(t, f);
+        }
+    }(document.createElement('script'),
+    document.getElementsByTagName('script')[0], '//cdn.mediago.io/js/pixel.js', 'pixel_megoaa_script');
+</script>
+<noscript>
+    <img src='//trace.mediago.io/api/bidder/track/pixel/pageview?tn=f9f2b1ef23fe2759c2cad0953029a94b' width='0' height='0' style='display:none' />
+</noscript>
+<!-- End of mediago Pixel Code -->
+{% endblock mediagojs %}
+
+{% block fbpixeljs %}
+<script>
+    var FbPixelId = getQueryString('fbPixelId');
+    var hasSession = sessionStorage.getItem(FbPixelId);
+    loadFacebookPixel();
+    if (FbPixelId) {
+        fbq('init', FbPixelId);
+        if(!hasSession){
+            sessionStorage.setItem(FbPixelId, 'true');
+            fbq('track', 'PageView');
+        }
+    }
+</script>
+{% endblock fbpixeljs %}
+
+{% block TikTokjs %}
+<script>
+    const ttPixelId = getQueryString('ttPixelId');
+    if (ttPixelId) {
+        loadTikTokPixel(ttPixelId);
+    }
+</script>
+{% endblock TikTokjs %}
+
+{% block js %}
+{% if config.extra.google_adsense_search_config.default or config.extra.google_adsense_search_config[ads_unit_name] %}
+<script async="async" src="https://www.google.com/adsense/search/ads.js"></script>
+<script type="text/javascript" charset="utf-8">
+(function(g,o){g[o]=g[o]||function(){(g[o]['q']=g[o]['q']||[]).push(
+    arguments)},g[o]['t']=1*new Date})(window,'_googCsa');
+</script>
+{% endif %}
+{% endblock js %}
+
+{% block css %}
+    <link rel="stylesheet" href="{{ get_url(path="page5.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="css/font-awesome.min.css", trailing_slash=false) }}">
+{% endblock css %}
+
+<body>
+    {% block all_content %}
+    <header>
+        <div class=" header  header-div">
+            <div class="logo">
+                {% if config.extra.site_logo_header %}
+                {% if lang == "en" %}
+                <a href="/">
+                {% else %}
+                <a href="/{{lang}}">
+                {% endif %}
+                {% if config.extra.site_logo_header.img %}
+                {% set image = resize_image(path=config.extra.site_logo_footer.img, width=200, op="fit_width") %}
+                <img src="{{image.url}}" alt="{{ config.extra.woman_title }}">
+                {% else %}
+                <h3>{{config.title}}</h3>
+                {% endif %}
+                    
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    <div class="holder"></div>
+    {% block content %}
+    {% set ads_unit_config = config.extra.google_adsense_page_unit[ads_unit_name] | default(value = config.extra.google_adsense_unit) %}
+    
+    {% if page.lang == "en" %}
+    {% set lang_key = "" %}
+    {% else %}
+    {% set lang_key = "."~page.lang %}
+    {% endif %}
+    {% set root_section_path = "_index"~lang_key~".md" %}
+    {% set root_section = get_section(path = root_section_path) -%}
+    
+    {% set left_no_mt_posts = config.extra.left_no_mt_posts %}
+    
+    <div class="mainbox-bg">
+        <div class="mainbox mainbox-list cl">
+            {% if left_no_mt_posts is containing(ads_unit_name) or page.extra.type %}
+            <div class="left left-no-mt article-content">
+            {% else %}
+            <div class="left article-content">
+            {% endif %}
+                <article class="post slide-box">
+                    <h1>
+                    {{ page.title }}
+                    </h1>
+                    {{ macros::ads(ads_id = "post_a", ads_unit_config = ads_unit_config) }}
+                    <div class="article essay">
+                        {{ page.content | safe }}
+                    </div>
+        
+                    {% block page_before_footer %}
+                    {% endblock page_before_footer %}
+        
+                    <div class="post-footer">
+                        {% block page_footer %}
+                        {% if page.taxonomies.tags %}
+                        <div class="post-tags">
+                            {% for tag in page.taxonomies.tags %}
+                            <a href="{{ get_taxonomy_url(kind="tags", name=tag) }}">#{{ tag }}</a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+        
+                        {{ macros::ads(ads_id = "post_c_1",ads_unit_config = ads_unit_config) }}
+                        {% if page.extra.next %}
+                        {% if page.lang == "en" %}
+                        {% set section = get_section(path = page.relative_path | replace(from="index.md",to="/_index.md")) -%}
+                        {% else %}
+                        {% set section = get_section(path = page.relative_path | replace(from="index"~"."~page.lang~".md",to="/_index"~"."~page.lang~".md")) -%}
+                        {% endif %}
+                        {% if section and section.pages %}
+                        {% set first_page = section.pages | last %}
+                        
+                        <div class="page-box">
+                            <a href="{{ first_page.permalink }}"  class="next_link"><span class="next_p">Next Page <i>&gt;</i></span></a>
+                        </div>
+                        {% endif %}
+        
+                        {% else %}
+        
+        
+                        {% if page.later and page.later.relative_path | replace(from=page.later.slug~lang_key~".md",to="") == page.relative_path | replace(from=page.slug~lang_key~".md",to="") %}
+                        <div class="page-box">
+                            <a href="{{ page.later.permalink }}"  class="next_link"><span class="next_p">Next Page<i>&gt;</i></span></a>
+                        </div>
+                        
+                        {% endif %}
+        
+                        {% endif %}
+        
+                        {% endblock page_footer %}
+                    </div>
+        
+                    {% if config.extra.page_scroll_config.default or config.extra.page_scroll_config[ads_unit_name] or config.extra.page_all_load_config.default or config.extra.page_all_load_config[ads_unit_name] %}
+                    {% else %}
+                    {% if page.extra.hide_recommended_article %}
+                    {% else %}
+                    <div class="tmp-list">
+                        {{ macros::ads(ads_id = "post_c_3",ads_unit_config = ads_unit_config) }}
+                        {% if config.extra.page_link_config[ads_unit_name] or config.extra.new_page_link_config[ads_unit_name]%}
+                            {% if config.extra.page_link_config[ads_unit_name]["trend"] | length or config.extra.new_page_link_config[ads_unit_name]["trend"] | length%}
+                                <h2>
+                                    {{trans(key="TRENDING",lang=page.lang)}}
+                                </h2>
+                            {% endif %}
+                        {% else %}
+                            {% if root_section.pages | length %}
+                                {% set_global post_i = 0 %}
+                                {% for item in root_section.pages | filter(attribute="extra.next") | sort(attribute="date") | reverse %}
+                                    {% if post_i > 2 %}{% break %}{% endif %}
+                                    {% if item.components.0 != page.components.0 and item.title != page.title %}
+                                        <h2>
+                                            {{trans(key="TRENDING",lang=page.lang)}}
+                                        </h2>
+                                        {% set_global post_i = post_i + 1 %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        {% endif %}
+                        <ul>
+                            <!--是否配置特定推荐列表-->
+                            <!--新版-->
+                            {% if config.extra.new_page_link_config[ads_unit_name]%}
+                                {% set new_page_link_config = config.extra.new_page_link_config[ads_unit_name]%}
+                                {% for item in new_page_link_config["trend"] %}
+                                <li>
+                                    <a href="{{item.url}}" class="tmp-img">
+                                        <img loading="lazy" src="{{item.img}}" alt="">
+                                    </a>
+                                    <div class="tmp-txt">
+                                        <p><a href="{{item.url}}">{{item.title}}</a></p>
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            {% else %}
+                                <!--老版-->
+                                {% if config.extra.page_link_config[ads_unit_name]%}
+        
+                                    {% set page_link_config = config.extra.page_link_config[ads_unit_name]%}
+                                    {% for item in page_link_config["trend"] %}
+                                    <li>
+                                        <a href="{{item.url}}" class="tmp-img">
+                                            {% set image = resize_image(path=item.img, width=335, op="fit_width",format="jpg") %}
+                                            <img loading="lazy" src="{{image.url}}" alt="">
+                                        </a>
+                                        <div class="tmp-txt">
+                                            <p><a href="{{item.url}}">{{item.title}}</a></p>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+        
+                                {% else %}
+                                    {% set_global post_i = 0 %}
+                                    {% for item in root_section.pages | filter(attribute="extra.next") | sort(attribute="date") | reverse %}
+                                    {% if post_i > 2 %}{% break %}{% endif %}
+                                    {% if item.components.0 != page.components.0 and item.title != page.title %}
+                                    <li>
+                                        <a href="{{item.permalink}}" class="tmp-img">
+                                            {% set image = resize_image(path=item.extra.img, width=335, op="fit_width",format="jpg") %}
+                                            <img loading="lazy" src="{{image.url}}" alt="">
+                                        </a>
+                                        <div class="tmp-txt">
+                                            <p><a href="{{item.permalink}}">{{item.title}}</a></p>
+                                        </div>
+                                    </li>
+                                    {% set_global post_i = post_i + 1 %}
+                                    {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+        
+                    {% block page_after_footer %}
+                    {% endblock page_after_footer %}
+                </article>
+            </div>
+            <div id="article_bottom_div" style="height:1px;width:100%;display:block;float:left;margin-top: -200px;"></div>
+            {{ macros::ads(ads_id = "post_c_2",ads_unit_config = ads_unit_config) }}
+        </div>
+    </div>
+    
+    {% endblock content %}
+    
+    {% block footer %}
+    <footer class="footer">
+        <div>
+            <div class="container mainbox-div mainbox">
+                <div class="footer-search-form">
+                    <form id="search-form" method="GET" action="/pages/search5">
+                        <div class="search-btn" onclick="formSubmit()">
+                            <span class="fa fa-search"></span>
+                        </div>
+                        <input id="search-input" name="search_keyword" type="text" placeholder="Search..." />
+                    </form>
+                </div>
+                <ul class="footer-bar">
+                    <li class="footer-logo-div">
+                        <div class="footer-logo">
+                            {% if config.extra.site_logo_footer %}
+                            {% if lang == "en" %}
+                            <a href="/">
+                            {% else %}
+                            <a href="/{{lang}}">
+                            {% endif %}
+                                {% if config.extra.site_logo_footer.img %}
+                                    <img src="{{config.extra.site_logo_footer.img}}" alt="{{ config.extra.woman_title }}">
+                                {% else %}
+                                    <h3>{{config.title}}</h3>
+                                {% endif %}
+                                </a>
+                            {% endif %}
+                        </div>
+                        <p class="copyright">©{{config.extra.woman_title}} 2021</p>
+                    </li>
+                    <li class="menus">
+                        {% if lang == "en" %}
+                        <ul>
+                            {% set categories = get_taxonomy(kind="categories") %}
+                            {% for item in categories.items %}
+                            <li>
+                                <a href="{{ item.permalink }}">
+                                    {{ item.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% set page_lang = "/"~lang %}
+                        {% if lang == "en" %}
+                        {% set page_lang = "" %}
+                        {% endif %}
+                        <ul>
+                            <li><a href="{{page_lang}}/pages/disclaimer">{{trans(key="Disclaimer",lang=lang)}}</a></li>
+                            <li><a href="{{page_lang}}/pages/dmca">{{trans(key="DMCA",lang=lang)}}</a></li>
+                            <li><a href="{{page_lang}}/pages/privacy-policy">{{trans(key="PrivacyPolicy",lang=lang)}}</a></li>
+                            <li><a href="{{page_lang}}/pages/about">{{trans(key="About",lang=lang)}}</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+    {% endblock footer %}
+    
+    {% block js_body %}
+        <script type="text/javascript" src="{{ get_url(path="woman.js", trailing_slash=false) }}" ></script>
+        <script type="text/javascript" src="{{ get_url(path="js/adlistener.js", trailing_slash=false) }}" ></script>
+    {% endblock js_body %}
+    {% endblock all_content %}
+</body>
+
+{% block afterhtml %}
+{% if config.extra.page_scroll_config.default or config.extra.page_scroll_config[ads_unit_name] %}
+<script type="text/javascript">
+    pageObserverEventInit();
+</script>
+<style>
+    .page-box{
+        display: none;
+    }
+</style>
+{% endif %}
+{% if config.extra.page_all_load_config.default or config.extra.page_all_load_config[ads_unit_name] %}
+<script type="text/javascript">
+    adObserverEventInit();
+</script>
+<style>
+    .page-box{
+        display: none;
+    }
+</style>
+{% endif %}
+
+{% if page.extra.next %}
+{% else %}
+<script type="text/javascript" src="{{ get_url(path="js/link.js", trailing_slash=false) }}" ></script>
+{% endif %}
+{% endblock afterhtml %}

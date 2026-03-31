@@ -1,0 +1,28 @@
+{% set container = container | default(value = 'continue-reading') %}
+
+<div id="{{container}}" class="{{container}}">Read More >></div>
+
+<style>
+.{{container}} {
+    cursor: pointer;
+    margin-top: 32px;
+    margin-bottom: 32px;
+    font-size: 15px;
+    color: #555555;
+}
+
+.{{container}}:hover {
+    text-decoration: none;
+}
+
+.{{container}}~* {
+    display: none !important;
+}
+</style>
+
+
+<script>
+    document.querySelector('#{{container}}').onclick = function () {
+        document.querySelector('#{{container}}').remove();
+    }
+</script>

@@ -1,0 +1,112 @@
+# The URL the site will be built for
+base_url = "https://www.DOMAIN"
+
+title = "SITENAME"
+
+# Whether to automatically compile all Sass files in the sass directory
+compile_sass = true
+
+# Whether to build a search index to be used later on by a JavaScript library
+build_search_index = false
+
+minify_html = true
+
+theme = "woman"
+taxonomies = [
+    {name = "categories", rss = true, paginate_by = 9},
+    {name = "tags", rss = true},
+]
+
+default_language = "en"
+
+[languages.en.translations]
+Disclaimer = "Disclaimer"
+DMCA = "DMCA"
+PrivacyPolicy = "PrivacyPolicy"
+About = "About"
+TRENDING = "TRENDING"
+FEATURED = "FEATURED POSTS"
+
+
+[languages.fr]
+
+[languages.fr.translations]
+Disclaimer = "Conditions d’utilisation"
+DMCA = "Contactez-nous"
+PrivacyPolicy = "Politique de confidentialit"
+About = "À propos de nous"
+TRENDING = "TENDANCE"
+FEATURED = "ARTICLES EN VEDETTE"
+
+[languages.de]
+
+[languages.de.translations]
+Disclaimer = "KONTAKTINFORMATIONEN"
+DMCA = "DATENSCHUTZERKLÄRUNG"
+PrivacyPolicy = "IMPRESSUM"
+About = "ÜBER UNS"
+TRENDING = "ANGESAGT"
+FEATURED = "FEINE ARTIKEL"
+
+[markdown]
+# Whether to do syntax highlighting
+# Theme can be customised by setting the `highlight_theme` variable to a theme supported by Zola
+highlight_code = false
+
+[extra]
+# Put all your custom variables here
+woman_title = "DOMAIN"
+author = "admin"
+
+#TREND_PLACEHOLDER
+
+site_logo_header = {img = "/logo_header.png"}
+site_logo_footer = {img = "/logo_footer.png"}
+
+fb_pixel = false
+fb_pixels = []
+
+left_no_mt_posts =[]
+
+google_analytics = false
+google_analytics_id = "UA--1"
+
+google_adsense = true
+
+[extra.google_adsense_unit]
+adsense_id = "ca-pub-ADSID"
+# home_title_a = ""
+
+#[extra.google_adsense_page_unit.google_adsense_page_unit_example]
+#adsense_id = ""
+#post_a = ""
+#post_b_1 = ""
+#post_b_2 = ""
+#post_c_1 = ""
+#post_c_2 = ""
+
+# special_ad_postion_post_config
+
+#DESC_PLACEHOLDER
+
+#[extra.page_link_config.this_tiny_wood_house_is_only_290_sq_ft_but_wait_till_you_see_the_inside_6_1]
+#trend = []
+#featured = [
+#    {url = "/post/96-year-old-sells-house-when-she-opens-door-buyers-freak-out/", title = "96-Year-Old Sells House. When She Opens Door Buyers Freak Out", img="/post/96_year_old_sells_house_when_she_opens_door_buyers_freak_out/1.jpg"},
+#    {url = "/post/a-house-costing-260k-less-than-a-meter-wide-hit-on-tiktok/", title = "A House Costing $260K, Less Than A Meter Wide, Hit on Tiktok", img="/post/a_house_costing_260k_less_than_a_meter_wide_hit_on_tiktok/1.jpg"},
+#    {url = "/post/0412-200a-this-tiny-trailer-house-is-just-240-square-foot-but-look-at-its-interior/", title = "This Tiny Trailer House Is Just 240 Square Foot, But Look At Its Interior", img="/post/0412_200a_this_tiny_trailer_house_is_just_240_square_foot_but_look_at_its_interior/1.jpg"},
+#]
+
+# recommended_post_config
+
+[extra.page_scroll_config]
+default = false
+celebrities_houses_that_will_leave_you_with_very_little_words_1 = true
+
+[extra.page_all_load_config]
+default = false
+celebrities_houses_that_will_leave_you_with_very_little_words_2 = true
+
+[extra.google_adsense_search_config]
+default = false
+# gg_adsense_keyword_search_config

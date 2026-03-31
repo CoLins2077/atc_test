@@ -1,0 +1,15 @@
+.project
+.vscode
+.history
+public/
+static/processed_images/
+.vs
+config.toml
+
+# Editor directories and files
+.idea
+vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln

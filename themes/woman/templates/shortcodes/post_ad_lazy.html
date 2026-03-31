@@ -1,0 +1,58 @@
+{% set ads_id = ads_id %}
+{% set index = index | default(value = 0) %}
+{% set path_arr = page.relative_path | split(pat="/") %}
+{% set ads_unit_name = path_arr | nth(n = path_arr | length - 2 )%}
+{% set ads_unit_config = config.extra.google_adsense_page_unit[ads_unit_name] | default(value = config.extra.google_adsense_unit) %}
+
+<div class="ads" id="{{ads_id}}">
+    <div id="ad-lazy-load-flag-{{ads_id}}-{{index}}"></div>
+    <ins class="adsbygoogle"
+            style="display:block"
+            data-ad-client="{{ads_unit_config.adsense_id}}"
+            data-ad-slot="{{ads_unit_config[ads_id]}}"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+</div>
+
+<style>
+    .ad-lazy-load-flag {
+        height:1px;
+        width:100%;
+        display:block;
+        float:left;
+        margin-top: -100px;
+    }
+</style>
+
+<script>
+    function postAdsLazy{{ads_id}}{{index}}Init() {
+        const canUseIntersectionObserver = () =>
+            'IntersectionObserver' in window &&
+            'IntersectionObserverEntry' in window &&
+            'intersectionRatio' in window.IntersectionObserverEntry.prototype;
+
+        const getIntersectionObserverInstance = (callback, options = {}) => {
+            return new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    callback(entry)
+                }
+                })
+            }, {
+                threshold: options.threshold || [0.5]
+            });
+        };
+
+        let has_load_ad_ids = false;
+        const adObserver = getIntersectionObserverInstance((entry) => {
+            if(!has_load_ad_ids) {
+                has_load_ad_ids = true;
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            }
+        }, {threshold: [0]});
+
+        adObserver.observe(document.querySelector("#ad-lazy-load-flag-{{ads_id}}-{{index}}"));
+    }
+
+    postAdsLazy{{ads_id}}{{index}}Init();
+</script>

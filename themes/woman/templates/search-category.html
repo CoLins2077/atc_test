@@ -1,0 +1,389 @@
+{% extends "index.html" %}
+
+{% block js %}
+<script async="async"
+src="https://www.google.com/adsense/search/ads.js"></script>
+<!-- other head elements from your page -->
+<script type="text/javascript" charset="utf-8">
+(function(g,o){g[o]=g[o]||function(){(g[o]['q']=g[o]['q']||[]).push(
+arguments)},g[o]['t']=1*new Date})(window,'_googCsa');
+</script>
+{% endblock js %}
+
+{% block css %}
+    <link rel="stylesheet" href="{{ get_url(path="site.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="page1.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="css/font-awesome.min.css", trailing_slash=false) }}">
+    <link rel="stylesheet" href="{{ get_url(path="search-item.css", trailing_slash=false) }}">
+{% endblock css %}
+
+{% block all_content %}
+    <div class="search-wrapper">
+        <div class="search-input-wrapper">
+            <form id="search-form" method="GET" action="/pages/search-item">
+                <input id="search-input" name="search_keyword" type="text"/>
+                <div class="search-btn" onclick="formSubmit()">
+                    <span class="fa fa-search"></span>
+                </div>
+            </form>
+            <i class="fa fa-bars search-category-btn-mb" aria-hidden="true" onclick="categoryMbToogle()"></i>
+        </div>
+        <div class="search-category-wrapper-pc"></div>
+        <div class="search-category-wrapper-mb" onclick="categoryMbToogle()">
+            <div class="search-category-content-wrapper" onclick="stopBubble()">
+            </div>
+        </div>
+        <div class="search-result-wrapper">
+            <div id="afscontainer1"></div>
+            <div class="search-result-content">
+            </div>
+            <div class="search-result-page-block"></div>
+            <div id="relatedsearches1"></div>
+            <div id="afscontainer2"></div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="{{ get_url(path="js/clamp.js", trailing_slash=false) }}" ></script>
+    <script type="text/javascript" charset="utf-8">
+        function getQueryString(name) {
+            var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
+            var r = window.location.search.substr(1).match(reg);
+
+            if (r != null) {
+                var result = r[2];
+                result = result.replace(/\+/g, ' ');
+                return decodeURIComponent(result);
+            }
+            return null;
+        }
+
+        function formSubmit() {
+            var form = document.getElementById('search-form');
+            form.submit();
+        }
+
+        var has_paginate = getQueryString('has_paginate');
+        function getSearchResult(node_id, page=1, limit=40) {
+            fetch('https://cnt-search.surmob.com/api/items/search/pagination?node_id='+node_id+'&page='+page+'&limit='+limit, {
+                method: 'GET',
+            })
+            .then(function(data){return data.json()})
+            .then(function(data) {
+                if(data.result === 200) {
+                    if(has_paginate != 'false') {
+                        renderSearchResultContent(data.info.rows);
+                        renderSearchResultPage(node_id, Math.ceil(data.info.total / limit), page, limit);
+                    }else {
+                        let slice_arr = data.info.rows.slice(0, 20);
+                        renderSearchResultContent(slice_arr);
+                        renderSearchResultPage(node_id, Math.ceil(slice_arr.length / limit), page, limit);
+                    }
+                }
+            })
+        }
+
+        function renderSearchResultContent(search_results) {
+            var search_items_html = '';
+            for(var i=0; i< search_results.length; i++) {
+                var search_item = search_results[i]._source || {};
+                
+                var search_item_html_arr = [
+                    '<div class="search-item" onclick=window.open("'+search_item.item_url+'")>',
+                        '<div class="search-item-img-wrapper">',
+                            '<img src="'+search_item.page_url+'" />',
+                        '</div>',
+                        '<div class="price-info">',
+                            '<h3 class="title">'+search_item.title+'</h3>',
+                            '<div class="price-content">',
+                                '<div class="price">'+search_item.price+'</div>',
+                                '<div class="checkout">Check It Out</div>',
+                            '</div>',
+                        '</div>',
+                    '</div>'
+                ];
+                search_items_html += search_item_html_arr.join('');
+            }
+
+            document.querySelector('.search-result-content').innerHTML = search_items_html;
+
+            var contents = document.querySelectorAll('.price-info .title');
+            contents.forEach(function(content){
+                $clamp(content, {clamp:2});
+            })
+
+            document.querySelector(".search-wrapper").scrollIntoView({
+                behavior: "smooth"
+            })
+        }
+
+        function renderSearchResultPage(node_id, total_page, cur_page, limit) {
+            if(total_page > 1) {
+                var html_arr = [];
+                if(cur_page - 1 > 0) {
+                    html_arr = [
+                        '<span class="search-result-page-item" onclick="getSearchResult(',
+                            "'" + node_id + "', ",
+                            cur_page - 1 + ',',
+                            limit,
+                        ')">Prev</span>',
+                    ];
+                }
+
+                var page_arr = [
+                    '<span class="search-result-page-item active">',
+                    cur_page,
+                    '</span>',
+                ];
+
+                var left_number = 1;
+                var right_number = 1;
+                do {
+                    if(cur_page + right_number <= total_page) {
+                        page_arr.push(
+                            '<span class="search-result-page-item" onclick="getSearchResult(',
+                                "'" + node_id + "', ",
+                                (cur_page + right_number) + ',',
+                                limit,
+                            ')">',
+                            cur_page + right_number,
+                            '</span>',
+                        )
+                        right_number++;
+                    }
+                    if(cur_page - left_number > 0) {
+                        page_arr.unshift(
+                            '<span class="search-result-page-item" onclick="getSearchResult(',
+                                "'" + node_id + "', ",
+                                (cur_page - left_number) + ',',
+                                limit,
+                            ')">',
+                            cur_page - left_number,
+                            '</span>',
+                        )
+                        left_number++;
+                    }
+
+                }while ((cur_page - left_number > 0 || cur_page+right_number <=total_page) && left_number + right_number <= 5)
+
+                html_arr.push(page_arr.join(''));
+                
+                if(cur_page + 1 <= total_page) {
+                    html_arr.push('<span class="search-result-page-item" onclick="getSearchResult(');
+                    html_arr.push("'" + node_id + "', "); 
+                    html_arr.push(cur_page + 1 + ','); 
+                    html_arr.push(limit); 
+                    html_arr.push(')">Next</span>'); 
+                }
+
+                var html = html_arr.join('');
+                console.log(html);
+                document.querySelector('.search-result-page-block').innerHTML = html;
+            }
+        }
+
+        !function(){
+            var node_id = getQueryString('node_id');
+            var input = document.getElementById('search-input');
+            input.value = "";
+            getSearchResult(node_id);
+
+            var channel = getQueryString('channel');
+            if(!channel) {
+                channel = "7994929454";
+            }
+
+            var url_parameter = location.search;
+            if(url_parameter.indexOf('?') > -1) {
+                url_parameter += '&';
+            } else {
+                url_parameter += '?';
+            }
+            url_parameter += 'channel='+channel;
+
+            var styleId = getQueryString('gas_styleId');
+            var resStyleId = getQueryString('res_styleId');
+
+            url_parameter += '&gas_styleId='+styleId;
+
+            url_parameter += '&res_styleId='+resStyleId;
+
+            var pageOptions = {
+                "adPage": 1,
+                "pubId": "pub-ADSID",
+                "styleId": resStyleId || styleId || "3260442251",
+                "query": node_id, // Make sure the correct query is placed here!
+                "adsafe": "low",
+                "channel": channel,
+                "resultsPageBaseUrl": "https://www.DOMAIN/pages/search-category/" + url_parameter, // Enter the base url for your results page
+                "resultsPageQueryParam": "node_id", // (Default to "q") Matches the param denoting the query on the search page
+                "ignoredPageParams": "utm_term,utm_content,utm_campaign,utm_medium,utm_source,gasa_term10,gasa_term9,gasa_term8,gasa_term7,gasa_term6,gasa_term5,gasa_term4,gasa_term3,gasa_term2,gasa_term1,gasa_rac,CampaignID,adSETID,CreativeID,click_id,pixel_id,tracking_id,a0v5la7bquf89,uy3ubftvh0u6o8,cusduxj27i,xnfrr0ncac,zsmoi87pih9,lzzgnpz8d,ad_id,ad_title,campaign_id,content_id,campaign_name,bid_time_stamp,cpc,publisher_id,publisher_name,bbg,channel,fbPixelId,ttPixelId,clickId,nb_cid,smPixelId,hl"
+            };
+
+            var adblock1 = {
+                "container": "afscontainer1",
+                "maxTop": "3"
+            };
+            var adblock2 = {
+                "container": "afscontainer2",
+                "number": "3"
+            };
+            var rsblock1 = {
+                "container": "relatedsearches1",
+                "relatedSearches": 6
+            };
+            _googCsa('ads', pageOptions, adblock1, adblock2);
+        }(); 
+    </script>
+    <script type="text/javascript">
+        function getCategory() {
+            fetch('https://cnt-search.surmob.com/api/browse_node_ids/list', {
+                method: 'GET',
+            })
+            .then(function(data){return data.json()})
+            .then(function(data) {
+                if(data.result === 200) {
+                    setPCCategoryHtml(data.info);
+                    setMBCategoryHtml(data.info);
+                }
+            })
+        }
+
+        function setPCCategoryHtml(categories) {
+            var pc_category_arr = [];
+            for (var i = 0; i < Object.keys(categories).length; i++) {
+                var category_first = categories[Object.keys(categories)[i]];
+                var first_category_name = category_first.DisplayName;
+                var pc_category_item_arr = [
+                    '<div class="search-category-item">',
+                        first_category_name,
+                        '<i class="fa fa-angle-down search-category-item-icon" aria-hidden="true"></i>',
+                        '<div class="search-category-second">',
+                ];
+                var second_categories = category_first.secondary_category;
+                var pc_second_categories_arr = [];
+                for (var j = 0; j < second_categories.length; j++) {
+                    var second_category = second_categories[j];
+                    var pc_category_second_item_arr = [
+                        '<div class="search-category-second-item" onclick="clickCategory('+second_category.Id+')">',
+                            second_category.DisplayName,
+                            '<div class="search-category-third">',
+                    ];
+
+                    // var third_categories = second_category.tertiary_categories;
+                    // var pc_third_categories_arr = [];
+                    // for (var m = 0; m < third_categories.length; m++) {
+                    //     var third_category = third_categories[m];
+                    //     var pc_category_third_item_arr = [
+                    //         '<div class="search-category-third-item" onclick="clickCategory('+third_category.Id+')">',
+                    //             third_category.DisplayName,
+                    //         '</div>',
+                    //     ];
+                    //     pc_third_categories_arr.push(pc_category_third_item_arr.join(''));
+                    // }
+
+                    pc_category_second_item_arr = pc_category_second_item_arr.concat([
+                                // pc_third_categories_arr.join(''),
+                            '</div>',
+                        '</div>',
+                    ]);
+
+                    pc_second_categories_arr.push(pc_category_second_item_arr.join(''));
+                }
+                pc_category_item_arr = pc_category_item_arr.concat([
+                            pc_second_categories_arr.join(''),
+                        '</div>',
+                    '</div>',
+                ]);
+                pc_category_arr.push(pc_category_item_arr.join(''));
+            }
+            document.querySelector('.search-category-wrapper-pc').innerHTML = pc_category_arr.join('');
+        }
+
+        var pc_category_wrapper_element = document.querySelector('.search-category-wrapper-pc')
+        pc_category_wrapper_element.addEventListener('scroll', function() {
+            var pc_category_seconds = document.querySelectorAll('.search-category-second');
+            for (var i = 0; i < pc_category_seconds.length; i++) {
+                var pc_category_second = pc_category_seconds[i];
+                pc_category_second.style.transform = 'translateX(-'+pc_category_wrapper_element.scrollLeft+'px)';
+            }
+        });
+
+        function setMBCategoryHtml(categories) {
+            var pc_category_arr = [];
+            for (var i = 0; i < Object.keys(categories).length; i++) {
+                var category_first = categories[Object.keys(categories)[i]];
+                var first_category_name = category_first.DisplayName;
+                var pc_category_item_arr = [
+                    '<div class="search-category-item-mb">',
+                        '<div class="search-category-content-mb" onclick="childToogle()">',
+                            first_category_name,
+                            '<i class="fa fa-angle-down search-category-item-icon" aria-hidden="true"></i>',
+                        '</div>',
+                        '<div class="search-category-second-mb">',
+                ];
+                var second_categories = category_first.secondary_category;
+                var pc_second_categories_arr = [];
+                for (var j = 0; j < second_categories.length; j++) {
+                    var second_category = second_categories[j];
+                    var pc_category_second_item_arr = [
+                        '<div class="search-category-second-item-mb">',
+                            '<div class="search-category-content-mb" onclick="clickCategory('+second_category.Id+')">',
+                                second_category.DisplayName,
+                                // '<i class="fa fa-angle-down search-category-item-icon" aria-hidden="true"></i>',
+                            '</div>',
+                            '<div class="search-category-third-mb">',
+                    ];
+
+                    // var third_categories = second_category.tertiary_categories;
+
+                    // var pc_third_categories_arr = [];
+                    // for (var m = 0; m < third_categories.length; m++) {
+                    //     var third_category = third_categories[m];
+                    //     var pc_category_third_item_arr = [
+                    //         '<div class="search-category-third-item-mb" onclick="clickCategory('+third_category.Id+')">',
+                    //             third_category.DisplayName,
+                    //         '</div>',
+                    //     ];
+                    //     pc_third_categories_arr.push(pc_category_third_item_arr.join(''));
+                    // }
+
+                    pc_category_second_item_arr = pc_category_second_item_arr.concat([
+                                // pc_third_categories_arr.join(''),
+                            '</div>',
+                        '</div>',
+                    ]);
+
+                    pc_second_categories_arr.push(pc_category_second_item_arr.join(''));
+                }
+                pc_category_item_arr = pc_category_item_arr.concat([
+                            pc_second_categories_arr.join(''),
+                        '</div>',
+                    '</div>',
+                ]);
+                pc_category_arr.push(pc_category_item_arr.join(''));
+            }
+            document.querySelector('.search-category-content-wrapper').innerHTML = pc_category_arr.join('');
+        }
+
+        function clickCategory (node_id) {
+            window.location.href='/pages/search-category?node_id='+node_id+'';
+        }
+
+        function categoryMbToogle() {
+            var element = document.querySelector('.search-category-wrapper-mb');
+            element.style.display = element.style.display == 'block' ? 'none' : 'block';
+        }
+
+        function childToogle() {
+            var current = event.currentTarget;
+            var child_element = current.nextElementSibling;
+            child_element.style.display = child_element.style.display == 'block' ? 'none' : 'block';
+        }
+
+        function stopBubble() {
+            event.stopPropagation();
+        }
+
+        getCategory();
+    </script>
+{% endblock all_content %}

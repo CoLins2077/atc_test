@@ -1,0 +1,108 @@
+{% set container = container | default(value = 'relatedsearches1') %}
+{% set channel = channel | default(value = '7994929454') %}
+{% set hl = hl | default(value = 'en') %}
+{% set styleId = styleId | default(value = '8435295410') %}
+{% set resStyleId = resStyleId | default(value = '8435295410') %}
+{% set hasPaginate = hasPaginate | default(value = true) %}
+{% set searchTemplate = searchTemplate | default(value = 'search') %}
+{% set searchKey = searchKey | default(value = '') %}
+
+<div id="{{container}}"></div>
+
+<script type="text/javascript" charset="utf-8">
+
+    function gasGetQueryString(name) {
+        var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
+        var r = window.location.search.substr(1).match(reg);
+
+        if (r != null) {
+            var result = r[2];
+            result = result.replace(/\+/g, ' ');
+            return decodeURIComponent(result);
+        }
+        return null;
+    }
+
+    function gasGetGasaTerms() {
+        var query = window.location.search.substring(1);
+        var vars = query.split("&");
+        var terms = {};
+        var term_keys = [];
+        for (var i=0;i<vars.length;i++) {
+            var pair = vars[i].split("=");
+            if(pair[0].indexOf('gasa_term') > -1) {
+                term_keys.push(pair[0]);
+                terms[pair[0]] = pair[1];
+            }
+        }
+        term_keys.sort();
+        var gasa_terms = '';
+        for (var i = 0; i < term_keys.length; i++) {
+            var term_key = term_keys[i];
+            gasa_terms += decodeURI(terms[term_key]) + ',';
+        }
+
+        return gasa_terms.slice(0,-1);
+    }
+
+    var gasa_channel = gasGetQueryString('channel');
+    var final_channel = gasa_channel || '{{channel}}';
+    var url_parameter = location.search;
+    if(url_parameter.indexOf('?') > -1) {
+        url_parameter += '&';
+    } else {
+        url_parameter += '?';
+    }
+
+    if(!gasa_channel) {
+        url_parameter += '&channel='+final_channel+'';
+    }
+
+    url_parameter += '&gas_styleId={{styleId}}';
+
+    url_parameter += '&res_styleId={{resStyleId}}';
+
+    url_parameter += '&has_paginate={{hasPaginate}}';
+
+    url_parameter += '&search_key={{searchKey}}';
+
+
+    var gasa_rac = gasGetQueryString('gasa_rac');
+
+    var gasa_hl = gasGetQueryString('hl');
+    var final_hl = gasa_hl || '{{hl}}';
+
+    var gasa_terms = gasGetGasaTerms();
+    var pageOptions = {
+        "hl": final_hl,
+        "adPage": 1,
+        "pubId": "partner-pub-ADSID", // Make sure this is the correct client ID!
+        "styleId": "{{styleId}}",
+        "relatedSearchTargeting": "content",
+        "resultsPageBaseUrl": "https://www.FULLDOMAIN/pages/{{searchTemplate}}/" + url_parameter, // Enter the base url for your results page
+        "channel": final_channel,
+        "resultsPageQueryParam": "search_keyword", // (Default to "q") Matches the param denoting the query on the search page
+        "ignoredPageParams": "utm_term,utm_content,utm_campaign,utm_medium,utm_source,gasa_term10,gasa_term9,gasa_term8,gasa_term7,gasa_term6,gasa_term5,gasa_term4,gasa_term3,gasa_term2,gasa_term1,gasa_rac,CampaignID,adSETID,CreativeID,click_id,pixel_id,tracking_id,a0v5la7bquf89,uy3ubftvh0u6o8,cusduxj27i,xnfrr0ncac,zsmoi87pih9,lzzgnpz8d,ad_id,ad_title,campaign_id,content_id,campaign_name,bid_time_stamp,cpc,publisher_id,publisher_name,bbg,channel,"
+    };
+
+    if(gasa_rac) {
+        pageOptions['referrerAdCreative'] = gasa_rac;
+    } else {
+        pageOptions['referrerAdCreative'] = "{{page.title}}";
+    }
+
+    var gasa_rac_len = 6;
+    if(gasa_terms) {
+        pageOptions['terms'] = gasa_terms;
+
+        gasa_rac_len = gasa_terms.split(",").length;
+    }
+
+    var rsblock1 = {
+        "container": "{{container}}",
+        "relatedSearches": gasa_rac_len
+    };
+
+    _googCsa('relatedsearch', pageOptions, rsblock1);
+
+</script>

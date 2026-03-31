@@ -1,0 +1,35 @@
+{% set content = content | default(value='') %}
+
+
+<div class="h2_box">
+    <h2><strong>{{content}}</strong></h2>
+</div>
+
+
+<style lang="scss">
+    .h2_box{
+        h2{
+            position: relative;
+            box-sizing:border-box;
+            text-size-adjust:100%;
+            color:#2f2f2f;
+            font-family:Domine,"Book Antiqua",Palatino,"Palatino Linotype","Palatino LT STD",Georgia,serif;
+            font-size:26px;
+            font-weight:900;
+            padding-left: 30px;
+            -webkit-tap-highlight-color:transparent
+        }
+        h2::before{
+            position: absolute;
+            background-color: #b93221;
+            height: 1rem;
+            border-radius: 50%;
+            content: "";
+            top: 3px;
+            left: 0.2rem;
+            margin-right: 1rem;
+            min-width: 1rem;
+            transform: translateY(0.3rem);
+        }
+    }
+</style>

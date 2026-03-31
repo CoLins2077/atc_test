@@ -1,0 +1,7 @@
+{% import "macros.html" as macros %}
+{% set ads_id = ads_id %}
+{% set path_arr = page.relative_path | split(pat="/") %}
+{% set ads_unit_name = path_arr | nth(n = path_arr | length - 2 )%}
+{% set ads_unit_config = config.extra.google_adsense_page_unit[ads_unit_name] | default(value = config.extra.google_adsense_unit) %}
+
+{{ macros::ads(ads_id = ads_id, ads_unit_config = ads_unit_config) }}

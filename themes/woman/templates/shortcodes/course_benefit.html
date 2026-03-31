@@ -1,0 +1,149 @@
+{% set title = title | default(value = "You Benefit from Online Courses") %}
+{% set sub_title = sub_title | default(value = "Our affordable, flexible, online programs were specifically designed so you can:") %}
+{% set content_1 = content_1 | default(value = "Save Time & Money") %}
+{% set content_2 = content_2 | default(value = "Balance Learning With Life") %}
+{% set content_3 = content_3 | default(value = "Gain Valuable Knowledge") %}
+{% set content_4 = content_4 | default(value = "Finish What You Started") %}
+
+<div class="course-benefit">
+    <div class="course-benefit-title">{{ title }}</div>
+    <div class="course-benefit-sub-title">{{ sub_title }}</div>
+    <div class="course-benefit-content">
+        <div class="course-benefit-item course-benefit-item-with-line">
+            <div class="course-benefit-item-content">
+                <div class="course-benefit-item-content-icon">
+                    <i class="fa fa-dollar"></i>
+                    <div class="course-benefit-item-line"></div>
+                </div>
+                <div class="course-benefit-item-content-desc">{{content_1}}</div>
+            </div>
+        </div>
+        <div class="course-benefit-item course-benefit-item-with-line">
+            <div class="course-benefit-item-content">
+                <div class="course-benefit-item-content-icon">
+                    <i class="fa fa-thumbs-up"></i>
+                    <div class="course-benefit-item-line"></div>
+                </div>
+                <div class="course-benefit-item-content-desc">{{content_2}}</div>
+            </div>
+        </div>
+        <div class="course-benefit-item course-benefit-item-with-line">
+            <div class="course-benefit-item-content">
+                <div class="course-benefit-item-content-icon">
+                    <i class="fa fa-mortar-board"></i>
+                    <div class="course-benefit-item-line"></div>
+                </div>
+                <div class="course-benefit-item-content-desc">{{content_3}}</div>
+            </div>
+        </div>
+        <div class="course-benefit-item">
+            <div class="course-benefit-item-content">
+                <div class="course-benefit-item-content-icon">
+                    <i class="fa fa-institution"></i>
+                </div>
+                <div class="course-benefit-item-content-desc">{{content_4}}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .course-benefit {
+        background-color: #f0f5f9;
+        padding: 16px;
+        text-align: center;
+    }
+    .course-benefit-title {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+    .course-benefit-sub-title {
+        font-size: 18px;
+        margin-bottom: 20px;
+    }
+    .course-benefit-content {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+    }
+    .course-benefit-item {
+        width: 20%;
+        flex: 1;
+    }
+    .course-benefit-item-with-line {
+        width: 40%;
+    }
+    .course-benefit-item-content-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: #fff;
+        margin: 0 auto;
+        position: relative;
+    }
+    .course-benefit-item-content-icon:hover {
+        background-color: #86bc42;
+    }
+    .course-benefit-item-content-icon i {
+        font-size: 30px;
+        color: #86bc42;
+        line-height: 100px;
+    }
+    .course-benefit-item-content-icon:hover i{
+        color: #fff;
+    }
+    .course-benefit-item-line {
+        position: absolute;
+        height: 2px;
+        background-color: #d6d9e3;
+        width: 100%;
+        top: 50%;
+        left: 100%;
+    }
+    .course-benefit-item-content-desc {
+        font-size: 18px;
+        margin: 0 auto;
+        margin-top: 15px;
+    }
+    .course-benefit-item-with-line .course-benefit-item-content-desc{
+        width: 80%;
+    }
+    @media screen and (max-width: 768px) {
+        .course-benefit-content {
+            display: block;
+        }
+        .course-benefit-item {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .course-benefit-item-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 80%;
+        }
+        .course-benefit-item-content-icon {
+            min-width: 70px;
+            min-height: 70px;
+            max-width: 70px;
+            max-height: 70px;
+        }
+        .course-benefit-item-content-icon i {
+            line-height: 70px;
+        }
+        .course-benefit-item-line {
+            height: 20px;
+            background-color: #d6d9e3;
+            width: 2px;
+            top: 100%;
+            left: 50%;
+        }
+        
+        .course-benefit-item-with-line .course-benefit-item-content-desc, .course-benefit-item-content-desc {
+            width: calc(90% - 100px);
+            width: 90%;
+            margin: 0;
+        }
+    }
+</style>
